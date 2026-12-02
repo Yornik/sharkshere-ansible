@@ -8,8 +8,11 @@ defaults
     mode    tcp
     option  tcplog
     timeout connect 5s
-    timeout client  30s
-    timeout server  30s
+    # Matrix clients long-poll /sync for up to 30s and send no data in that
+    # window. HAProxy counts that as client and server inactivity. Keep both
+    # timeouts above the longest poll, so idle sync connections survive.
+    timeout client  90s
+    timeout server  90s
 
 frontend http
     bind 0.0.0.0:80
