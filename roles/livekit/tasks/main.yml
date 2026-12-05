@@ -57,6 +57,16 @@
   when: not ansible_check_mode
   notify: Restart livekit
 
+- name: Set owner of livekit-server
+  ansible.builtin.file:
+    path: "/opt/livekit/{{ livekit_version }}/livekit-server"
+    owner: root
+    group: root
+    mode: "0755"
+  # The tarball carries the uid of the build machine. A binary that another
+  # uid owns is a binary that uid can replace.
+  when: not ansible_check_mode
+
 - name: Link livekit-server
   ansible.builtin.file:
     src: "/opt/livekit/{{ livekit_version }}/livekit-server"
