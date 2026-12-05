@@ -1,0 +1,17 @@
+# Managed by Ansible (role livekit). Do not edit on the host.
+port: {{ livekit_signal_port }}
+bind_addresses:
+  - "{{ livekit_tailscale_ip }}"
+log_level: info
+key_file: /etc/livekit/keys.yaml
+rtc:
+  udp_port: {{ livekit_udp_port }}
+  tcp_port: {{ livekit_tcp_port }}
+  use_external_ip: false
+  node_ip: "{{ livekit_node_ip_v4 }}{{ ',' + livekit_node_ip_v6 if livekit_node_ip_v6 else '' }}"
+  # The SFU does not send its own connectivity checks, which would leave
+  # from the host and name no one but the host. LiveKit still uses full ICE
+  # for Firefox clients.
+  use_ice_lite: true
+turn:
+  enabled: false

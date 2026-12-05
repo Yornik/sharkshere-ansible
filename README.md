@@ -9,6 +9,7 @@ This repository configures the two edge hosts of the sharkshere platform with An
 - It installs unattended-upgrades.
 - It joins the host to the Tailscale mesh with an auth key from SOPS.
 - It installs HAProxy. HAProxy forwards TCP on ports 80, 443 and 2222 into the cluster over Tailscale.
+- It runs the LiveKit SFU for Matrix calls on `jump-eu-central`. Media uses UDP 7882 and TCP 7881 on the public address. The signalling port is on the tailnet address only.
 
 This repository is one of three:
 
@@ -38,6 +39,7 @@ roles/ssh_hardening                  sshd configuration.
 roles/fail2ban                       fail2ban jail for sshd.
 roles/tailscale                      Tailscale package and tailnet login.
 roles/haproxy                        HAProxy package and haproxy.cfg.
+roles/livekit                        LiveKit SFU for Matrix calls. Runs on jump-eu-central only (group `livekit`).
 docs/                                Technical overview and style guide.
 ```
 

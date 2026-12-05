@@ -1,0 +1,9 @@
+---
+- name: Reload systemd for livekit
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart livekit
+  ansible.builtin.service:
+    name: livekit
+    state: restarted

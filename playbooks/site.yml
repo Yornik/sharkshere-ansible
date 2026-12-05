@@ -8,3 +8,9 @@
     - fail2ban
     - tailscale
     - haproxy
+
+- name: Configure the LiveKit SFU
+  hosts: livekit
+  become: true
+  roles:
+    - livekit

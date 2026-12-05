@@ -1,0 +1,35 @@
+---
+# LiveKit SFU for MatrixRTC (Element Call) on the Matrix homeserver. The
+# release tarball is pinned by version and checksum. To bump it by hand:
+# read the new checksums.txt of the release, change both values, run the
+# play. Renovate does not track them, because a bump without the new
+# checksum would fail on the host, not in CI.
+livekit_version: "1.13.11"
+livekit_checksum: "sha256:1e9ee90ca301e1842b2887fc77cb122759756a9c8aeb4334ee91de3325ec43fb"
+livekit_release_url: "https://github.com/livekit/livekit/releases/download/v{{ livekit_version }}"
+
+# The signalling port binds to the tailnet address only. Traefik in the
+# cluster reaches it through a Tailscale egress Service, so the port stays
+# off the public interface.
+livekit_signal_port: 7880
+# One UDP port for all peers (the single-port mux) and the ICE-TCP port.
+# Both are public. They must match the Hetzner firewall in jumpingsharks.
+livekit_udp_port: 7882
+livekit_tcp_port: 7881
+
+# The address LiveKit advertises to clients. The public address is on eth0,
+# so no discovery is needed. use_external_ip stays off: it would ask a STUN
+# server, and that answer overrides this value. node_ip takes 1 IPv4 and 1
+# IPv6 address, so media is pinned to this host.
+livekit_node_ip_v4: "{{ ansible_host }}"
+livekit_node_ip_v6: ""
+
+# UDP socket buffers. LiveKit asks for a 16 MiB buffer for the mux and logs
+# a warning when the kernel caps it below 5000000.
+livekit_rmem_max: 7500000
+livekit_wmem_max: 7500000
+
+# Set both in inventory/group_vars/jump_hosts/secrets.sops.yml. The same pair
+# is in gitops: manifests/livekit/livekit-app.enc.yaml.
+# livekit_api_key:
+# livekit_api_secret:
