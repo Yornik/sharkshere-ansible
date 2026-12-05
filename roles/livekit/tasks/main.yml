@@ -29,6 +29,11 @@
     group: root
     mode: "0755"
 
+- name: Check release directory
+  ansible.builtin.stat:
+    path: "/opt/livekit/{{ livekit_version }}"
+  register: livekit_release_dir
+
 - name: Download LiveKit release
   ansible.builtin.get_url:
     url: "{{ livekit_release_url }}/livekit_{{ livekit_version }}_linux_amd64.tar.gz"
@@ -37,6 +42,8 @@
     owner: root
     group: root
     mode: "0644"
+  # On the first run, check mode does not create the directory above.
+  when: livekit_release_dir.stat.exists
 
 - name: Unpack livekit-server
   ansible.builtin.unarchive:
@@ -46,6 +53,8 @@
     include:
       - livekit-server
     creates: "/opt/livekit/{{ livekit_version }}/livekit-server"
+  # Check mode does not download the tarball, so there is nothing to unpack.
+  when: not ansible_check_mode
   notify: Restart livekit
 
 - name: Link livekit-server
@@ -60,6 +69,8 @@
   ansible.builtin.command: tailscale ip -4
   register: livekit_tailscale_ip_result
   changed_when: false
+  # Read-only. Check mode would skip it and leave the address empty.
+  check_mode: false
 
 - name: Set tailnet address fact
   ansible.builtin.set_fact:
@@ -123,3 +134,5 @@
     name: livekit
     state: started
     enabled: true
+  # On the first run the unit file does not exist in check mode.
+  when: not ansible_check_mode
