@@ -1,0 +1,29 @@
+# Managed by Ansible (role livekit). Do not edit on the host.
+[Unit]
+Description=LiveKit SFU
+Wants=network-online.target
+After=network-online.target tailscaled.service
+
+[Service]
+User=livekit
+Group=livekit
+ExecStart=/usr/local/bin/livekit-server --config /etc/livekit/config.yaml
+# The tailnet address can appear a moment after tailscaled starts. The bind
+# then fails and the next start succeeds.
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=500000
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

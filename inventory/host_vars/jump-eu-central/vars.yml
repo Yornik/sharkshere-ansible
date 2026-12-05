@@ -1,0 +1,4 @@
+---
+# The IPv6 address of eth0 on this host, advertised next to the IPv4 address
+# of ansible_host. Checked with `ip -6 addr` on 2026-12-05.
+livekit_node_ip_v6: "2a01:4f8:1c19:60c2::1"
