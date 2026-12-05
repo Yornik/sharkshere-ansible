@@ -7,3 +7,5 @@
   ansible.builtin.service:
     name: livekit
     state: restarted
+  # On the first run the unit file does not exist in check mode.
+  when: not ansible_check_mode
