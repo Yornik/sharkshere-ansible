@@ -60,6 +60,20 @@ HAProxy runs L4 TCP only — TLS terminates inside the cluster at Traefik, which
 | `:443` | TCP | `traefik.hedgehog-wage.ts.net:443` | `send-proxy-v2` so Traefik sees real client IPs |
 | `:2222` | TCP | `gitlab-shell.hedgehog-wage.ts.net:22` | GitLab SSH (`:2222` so jump-host sshd keeps `:22`); `init-addr last,libc,none` so haproxy boots even when the Tailscale MagicDNS name isn't yet resolvable |
 
+## LiveKit SFU (not behind HAProxy)
+
+HAProxy forwards TCP only, so the SFU does not use it. Clients connect to `jump-eu-central` directly for media. Only the signalling reaches the cluster path.
+
+| Port | Protocol | Bound to | Used for |
+|---|---|---|---|
+| `7880` | TCP | tailnet address only | Signalling WebSocket. Traefik in the cluster reaches it through a Tailscale egress Service. |
+| `7881` | TCP | all addresses | ICE-TCP, the fallback for clients without UDP. |
+| `7882` | UDP | all addresses | Media, one port for all peers (the single-port mux). |
+
+The Hetzner firewall rules for 7881 and 7882 are in `jumpingsharks`. The host advertises its own public IPv4 and IPv6 address (`node_ip`), and never asks a STUN server (`use_external_ip: false`), so the home IP address does not reach a caller. The key pair is `livekit_api_key` and `livekit_api_secret` in `secrets.sops.yml`. The same pair is in `manifests/livekit/livekit-app.enc.yaml` in `sharkshere-gitops`. Rotate the 2 together. The runbook is `docs/runbooks/livekit.md` in `sharkshere-gitops`.
+
+CAUTION: The unit must allow `AF_NETLINK` in `RestrictAddressFamilies`. Go lists the network interfaces over a netlink socket. Without it the server exits at start with `netlinkrib: address family not supported by protocol`.
+
 ## Roles
 
 Run in order from `playbooks/site.yml`:
@@ -71,6 +85,7 @@ Run in order from `playbooks/site.yml`:
 | `fail2ban` | brute-force protection on host sshd (separate from any Traefik-level middleware in the cluster) |
 | `tailscale` | upstream apt repo + tailnet authentication via SOPS-encrypted auth key |
 | `haproxy` | install + render `haproxy.cfg.j2` with config validation via `haproxy -c -f %s` before reload |
+| `livekit` | LiveKit SFU for Matrix calls (Element Call). Runs on `jump-eu-central` only: the `livekit` inventory group holds that host, because `rtc.node_ip` takes 1 IPv4 address. Pinned release tarball with checksum, a hardened systemd unit, UDP socket buffer sysctls. |
 
 ## Engineering highlights
 
