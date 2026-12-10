@@ -29,6 +29,11 @@ livekit_node_ip_v6: ""
 livekit_rmem_max: 7500000
 livekit_wmem_max: 7500000
 
+# Room events for the MatrixRTC token service: participant_left and
+# room_finished drive the delegated leave events (MSC4140). The public
+# route lives in sharkshere-gitops, manifests/livekit/ingressroute.yaml.
+livekit_webhook_url: "https://rtc.finfra.party/sfu_webhook"
+
 # Set both in inventory/group_vars/jump_hosts/secrets.sops.yml. The same pair
 # is in gitops: manifests/livekit/livekit-app.enc.yaml.
 # livekit_api_key:
