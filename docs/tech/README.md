@@ -65,7 +65,7 @@ HAProxy runs L4 TCP on all public frontends. TLS terminates inside the cluster a
 
 | Bind | Mode | Backend | Notes |
 |---|---|---|---|
-| `0.0.0.0:80`, `[::]:80` | TCP | `traefik_http` (`traefik:80`, `traefik-2:80`) | Round-robin HTTP for ACME HTTP-01 challenges (routed to `cert-manager` solver pods) and HTTP-to-HTTPS redirect |
+| `0.0.0.0:80`, `[::]:80` | TCP | `traefik_http` (`traefik:80`, `traefik-2:80`) | Round-robin HTTP for HTTP-to-HTTPS redirection (TLS certificates renew via Cloudflare DNS-01 in `cert-manager`, not HTTP-01) |
 | `0.0.0.0:443`, `[::]:443` | TCP | `traefik_https` (`traefik:443`, `traefik-2:443`) | Round-robin HTTPS with `send-proxy-v2`, `inter 2s fall 2 rise 2`, `on-marked-down shutdown-sessions` |
 | `0.0.0.0:2222`, `[::]:2222` | TCP | `gitlab_shell` (`gitlab-shell:22`) | GitLab SSH (`:2222` leaves `:22` for host `sshd`) |
 | `{{ tailscale_ip }}:8405` | HTTP | Built-in `prometheus-exporter` | Tailnet-only `/metrics` endpoint scraped by cluster Prometheus through Tailscale egress Services; never bound on public interfaces |
