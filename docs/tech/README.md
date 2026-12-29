@@ -95,7 +95,7 @@ Run in order from `playbooks/site.yml`:
 | `base` | Package updates, baseline packages (`python3`, etc.), timezone, unattended-upgrades |
 | `ssh_hardening` | Key-only auth, stricter SSH posture, disable root login |
 | `fail2ban` | Brute-force protection on host `sshd` (separate from any Traefik-level middleware in the cluster) |
-| `tailscale` | Upstream apt repo and tailnet authentication via SOPS-encrypted auth key; sets `tailscale_ip` host fact |
+| `tailscale` | Upstream apt repo, tailnet authentication via SOPS-encrypted auth key, Tailscale SSH (`--ssh` on join and `tailscale set --ssh` on existing hosts), and `tailscale_ip` host fact |
 | `haproxy` | Installs HAProxy, deploys systemd drop-in for `tailscaled.service`, renders `haproxy.cfg.j2`, validates with `haproxy -c -f %s` before reload |
 | `livekit` | LiveKit SFU for Matrix calls (Element Call). Runs on `jump-eu-central` only (`livekit` inventory group), because `rtc.node_ip` takes 1 IPv4 address. Pinned release tarball with checksum, hardened systemd unit, UDP socket buffer sysctls |
 

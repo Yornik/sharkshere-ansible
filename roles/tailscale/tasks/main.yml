@@ -39,11 +39,26 @@
     tailscale up
     --authkey={{ tailscale_auth_key }}
     --advertise-tags={{ tailscale_tags }}
+    --ssh
   when: >-
     tailscale_status.rc != 0 or
     (tailscale_status.stdout | from_json).BackendState != "Running"
   changed_when: true
   notify: Restart tailscaled
+
+- name: Read Tailscale preferences
+  ansible.builtin.command: tailscale debug prefs
+  register: tailscale_prefs
+  changed_when: false
+  check_mode: false
+  failed_when: false
+
+- name: Enable Tailscale SSH
+  ansible.builtin.command: tailscale set --ssh
+  when: >-
+    tailscale_prefs.rc == 0 and
+    not ((tailscale_prefs.stdout | from_json).RunSSH | default(false))
+  changed_when: true
 
 - name: Get Tailscale IP
   ansible.builtin.command: tailscale ip -4
