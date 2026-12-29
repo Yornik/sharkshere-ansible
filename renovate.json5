@@ -1,45 +1,56 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
   ],
-  "baseBranches": ["main"],
-  "labels": ["renovate", "dependencies"],
-  "packageRules": [
+  baseBranchPatterns: [
+    'main',
+  ],
+  labels: [
+    'renovate',
+    'dependencies',
+  ],
+  packageRules: [
     {
-      "matchUpdateTypes": ["patch"],
-      "groupName": "patch updates",
-      "automerge": true
+      matchUpdateTypes: [
+        'patch',
+      ],
+      groupName: 'patch updates',
+      automerge: true,
     },
     {
-      // LiveKit deploys to jump-eu-central via a manual Ansible run, not CI.
-      // Keep every LiveKit update (patch, minor, major) in its own manual PR
-      // with automerge disabled so nothing merges ahead of an operator run.
-      "matchPackageNames": ["livekit/livekit"],
-      "groupName": "livekit",
-      "automerge": false,
-      "prBodyNotes": [
-        "Merging this PR only updates `livekit_version` in git. Deploy it manually with `ansible-playbook -i inventory/hosts.ini playbooks/site.yml -l jump-eu-central`."
-      ]
+      matchPackageNames: [
+        'livekit/livekit',
+      ],
+      groupName: 'livekit',
+      automerge: false,
+      prBodyNotes: [
+        'Merging this PR only updates `livekit_version` in git. Deploy it manually with `ansible-playbook -i inventory/hosts.ini playbooks/site.yml -l jump-eu-central`.',
+      ],
     },
     {
-      "matchUpdateTypes": ["major"],
-      "automerge": false,
-      "labels": ["renovate", "major"]
-    }
+      matchUpdateTypes: [
+        'major',
+      ],
+      automerge: false,
+      labels: [
+        'renovate',
+        'major',
+      ],
+    },
   ],
-  "customManagers": [
+  customManagers: [
     {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^roles/livekit/defaults/main\\.yml$/"
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^roles/livekit/defaults/main\\.yml$/',
       ],
-      "matchStrings": [
-        "livekit_version:\\s*\"(?<currentValue>[0-9][0-9.]*)\""
+      matchStrings: [
+        'livekit_version:\\s*"(?<currentValue>[0-9][0-9.]*)"',
       ],
-      "depNameTemplate": "livekit/livekit",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.+)$"
-    }
-  ]
+      depNameTemplate: 'livekit/livekit',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>.+)$',
+    },
+  ],
 }
