@@ -1,0 +1,9 @@
+# Managed by Ansible (role haproxy). Do not edit on the host.
+[Unit]
+After=tailscaled.service
+Wants=tailscaled.service
+
+[Service]
+# The tailnet address can appear a moment after tailscaled starts.
+# RestartSec prevents rapid retries before tailscale0 holds its IP.
+RestartSec=5

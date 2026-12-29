@@ -52,3 +52,16 @@ backend gitlab_shell
     default-server init-addr last,libc,none
     server gitlab-shell gitlab-shell.hedgehog-wage.ts.net:22 check
 
+# Keep named HTTP defaults at the end so all TCP frontends and backends above
+# inherit the unnamed TCP defaults block.
+defaults prometheus
+    mode    http
+    timeout connect 5s
+    timeout client  15s
+    timeout server  15s
+
+# Built-in Prometheus exporter (promex), bound to the tailnet address only so
+# cluster Prometheus scrapes jump-host backend health without public exposure.
+frontend prometheus from prometheus
+    bind {{ tailscale_ip }}:8405
+    http-request use-service prometheus-exporter if { path /metrics }

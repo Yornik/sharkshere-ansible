@@ -34,6 +34,23 @@
     state: present
     update_cache: true
 
+- name: Create haproxy systemd drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/haproxy.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Order haproxy after tailscaled for tailnet metrics bind
+  ansible.builtin.template:
+    src: haproxy-tailscale.conf.j2
+    dest: /etc/systemd/system/haproxy.service.d/tailscale.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
 - name: Deploy haproxy.cfg
   ansible.builtin.template:
     src: haproxy.cfg.j2
