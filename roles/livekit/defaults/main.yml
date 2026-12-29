@@ -3,7 +3,7 @@
 # Renovate tracks livekit_version against livekit/livekit GitHub releases
 # (automerge disabled; deploy manually with Ansible). The role verifies
 # the release tarball against the upstream release checksums.txt file.
-livekit_version: "1.13.11"
+livekit_version: "1.14.1"
 livekit_release_url: "https://github.com/livekit/livekit/releases/download/v{{ livekit_version }}"
 
 # The signalling port binds to the tailnet address only. Traefik in the
