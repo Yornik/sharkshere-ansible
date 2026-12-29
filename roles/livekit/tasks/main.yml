@@ -38,7 +38,7 @@
   ansible.builtin.get_url:
     url: "{{ livekit_release_url }}/livekit_{{ livekit_version }}_linux_amd64.tar.gz"
     dest: "/opt/livekit/{{ livekit_version }}/livekit.tar.gz"
-    checksum: "{{ livekit_checksum }}"
+    checksum: "sha256:{{ livekit_release_url }}/checksums.txt"
     owner: root
     group: root
     mode: "0644"
