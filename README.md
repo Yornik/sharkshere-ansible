@@ -8,7 +8,7 @@ This repository configures the two edge hosts of the sharkshere platform with An
 - It installs fail2ban for the host SSH service.
 - It installs unattended-upgrades.
 - It joins the host to the Tailscale mesh with an auth key from SOPS.
-- It installs HAProxy. HAProxy forwards TCP on ports 80, 443 and 2222 into the cluster over Tailscale.
+- It installs HAProxy. HAProxy forwards TCP on ports 80, 443 and 2222 into the cluster over Tailscale. It also exposes Prometheus metrics on port 8405 on the tailnet address only.
 - It runs the LiveKit SFU for Matrix calls on `jump-eu-central`. Media uses UDP 7882 and TCP 7881 on the public address. The signalling port is on the tailnet address only.
 
 This repository is one of three:
@@ -47,8 +47,8 @@ docs/                                Technical overview and style guide.
 
 Make sure that you have:
 
-- Ansible 2.16 or later.
-- The collections from `requirements.yml`. Install them with `ansible-galaxy collection install -r requirements.yml`.
+- Ansible 2.19 or later.
+- The collections from `requirements.yml` (pinned to upstream GitHub release tags). Install them with `ansible-galaxy collection install -r requirements.yml`.
 - SOPS and the age key at `~/.config/sops/age/keys.txt`.
 - SSH access to the hosts as `ansible`. For a new host, see [How to bootstrap a new host](#how-to-bootstrap-a-new-host).
 
@@ -77,7 +77,7 @@ CAUTION: Do not edit `/etc/haproxy/haproxy.cfg` on the host. The next run replac
 
 Ansible validates the new file with `haproxy -c` before it installs it. If the file has an error, the play stops. The old file stays in place. HAProxy stays up.
 
-NOTE: The `:2222` frontend uses `init-addr last,libc,none`. With this setting, HAProxy starts even when the Tailscale name of the backend does not resolve yet.
+NOTE: All backends use `init-addr last,libc,none`. With this setting, HAProxy starts even when a Tailscale backend hostname does not resolve yet.
 
 ## How to change a secret
 
