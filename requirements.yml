@@ -1,5 +1,17 @@
 ---
+# Collections are pinned to upstream GitHub release tags instead of
+# galaxy.ansible.com. Keep community.library_inventory_filtering listed before
+# community.general so transitive dependency resolution stays off Galaxy.
 collections:
-  - name: community.general
-  - name: ansible.posix
-  - name: community.sops
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: "1.1.5"
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "14.1.0"
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: "2.2.2"
+  - name: https://github.com/ansible-collections/community.sops.git
+    type: git
+    version: "2.5.2"
