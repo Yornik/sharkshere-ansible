@@ -31,10 +31,20 @@ frontend gitlab_shell
     default_backend gitlab_shell
 
 backend traefik_http
+    balance roundrobin
+    # 2026-12-29: balance across 2 Tailscale ingress proxies on distinct Talos
+    # nodes so a node drain fails over in 4 seconds instead of dropping all
+    # public traffic. init-addr lets HAProxy start even if one tailnet hostname
+    # does not resolve yet.
+    default-server init-addr last,libc,none inter 2s fall 2 rise 2 on-marked-down shutdown-sessions
     server traefik traefik.hedgehog-wage.ts.net:80 check
+    server traefik-2 traefik-2.hedgehog-wage.ts.net:80 check
 
 backend traefik_https
+    balance roundrobin
+    default-server init-addr last,libc,none inter 2s fall 2 rise 2 on-marked-down shutdown-sessions
     server traefik traefik.hedgehog-wage.ts.net:443 check send-proxy-v2
+    server traefik-2 traefik-2.hedgehog-wage.ts.net:443 check send-proxy-v2
 
 backend gitlab_shell
     # init-addr lets haproxy start when the Tailscale name doesn't yet resolve
