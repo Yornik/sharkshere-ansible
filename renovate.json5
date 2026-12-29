@@ -39,6 +39,12 @@
       ],
     },
   ],
+  'ansible-galaxy': {
+    // Disabled due to renovatebot/renovate#35239: the built-in ansible-galaxy
+    // manager passes full https://github.com/...git URLs to github-tags and
+    // fails lookup. Tracked via customManagers below instead.
+    enabled: false,
+  },
   customManagers: [
     {
       customType: 'regex',
@@ -51,6 +57,16 @@
       depNameTemplate: 'livekit/livekit',
       datasourceTemplate: 'github-releases',
       extractVersionTemplate: '^v(?<version>.+)$',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^requirements\\.yml$/',
+      ],
+      matchStrings: [
+        'name:\\s*https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+?)(?:\\.git)?\\n\\s+type:\\s*git\\n\\s+version:\\s*"(?<currentValue>[^"]+)"',
+      ],
+      datasourceTemplate: 'github-tags',
     },
   ],
 }
