@@ -1,11 +1,9 @@
 ---
-# LiveKit SFU for MatrixRTC (Element Call) on the Matrix homeserver. The
-# release tarball is pinned by version and checksum. To bump it by hand:
-# read the new checksums.txt of the release, change both values, run the
-# play. Renovate does not track them, because a bump without the new
-# checksum would fail on the host, not in CI.
+# LiveKit SFU for MatrixRTC (Element Call) on the Matrix homeserver.
+# Renovate tracks livekit_version against livekit/livekit GitHub releases
+# (automerge disabled; deploy manually with Ansible). The role verifies
+# the release tarball against the upstream release checksums.txt file.
 livekit_version: "1.13.11"
-livekit_checksum: "sha256:1e9ee90ca301e1842b2887fc77cb122759756a9c8aeb4334ee91de3325ec43fb"
 livekit_release_url: "https://github.com/livekit/livekit/releases/download/v{{ livekit_version }}"
 
 # The signalling port binds to the tailnet address only. Traefik in the
